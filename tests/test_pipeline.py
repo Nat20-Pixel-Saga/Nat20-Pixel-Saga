@@ -688,7 +688,7 @@ class TestYouTube(unittest.TestCase):
                 for t in {x["release"] for x in plan}]
         now = dt.datetime(2026, 11, 15, 21, tzinfo=dt.timezone.utc)
         queue = self.yt.build_queue(cfg, {}, [], now, [], {"tsr-s1": (rels, plan)})
-        self.assertEqual(len(queue), 41)
+        self.assertEqual(len(queue), len(plan))
         names = set(tsr["playlists"])
         for it in queue:
             body = self.yt.video_body(it["meta"]({}), {**cfg, **it["body"]}, it["when"])
