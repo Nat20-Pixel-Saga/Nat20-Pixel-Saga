@@ -1,0 +1,51 @@
+{
+ "enabled": false,
+ "story": false,
+ "channel_id": null,
+ "category_id": "28",
+ "language": "en",
+ "made_for_kids": false,
+ "contains_synthetic_media": false,
+ "max_per_run": 3,
+ "daily_quota_budget": 9000,
+ "schedule": {
+  "timezone": "Europe/Paris",
+  "time": "19:00",
+  "weekdays": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "min_lead_hours": 2
+ },
+ "notes": "Settings of the Scintilla channel for scripts/youtube_upload.py (YT_CHANNEL=scintilla; workflow scintilla.yml). channel_id: filled in from the first `check` after the sign-in; until then, and if the sign-in belongs to any other channel, nothing can be uploaded. enabled: false until Oriol approves the dates in scintilla/plan.json. Uploads are recorded in scintilla/data/uploads.json.",
+ "series": [
+  {
+   "key": "sci",
+   "name": "Scintilla: physics you watch happen",
+   "enabled": true,
+   "repo": "Nat20-Pixel-Saga/Nat20-Pixel-Saga",
+   "plan_path": "scintilla/plan.json",
+   "release": "scintilla-shorts",
+   "timezone": "Europe/Paris",
+   "short_thumbnails": false,
+   "tags": [
+    "physics",
+    "simulation",
+    "science",
+    "satisfying",
+    "physics simulation"
+   ],
+   "playlists": {
+    "Watch it happen": null
+   },
+   "playlist_descriptions": {
+    "Watch it happen": "One question, one simulation, and an answer you can watch."
+   }
+  }
+ ]
+}

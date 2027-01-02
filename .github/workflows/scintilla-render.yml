@@ -1,0 +1,30 @@
+# Render Scintilla Shorts and attach them to the release `scintilla-shorts`.
+name: scintilla-render
+on:
+  workflow_dispatch:
+    inputs:
+      items:
+        description: "all, or e.g. s01_neutrons s02_traffic"
+        default: all
+permissions: {contents: write}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter gcc
+          pip install -q numpy pillow opencv-python-headless
+          ls /usr/share/fonts/opentype/inter/InterDisplay-Bold.otf
+      - name: Render
+        env: {ITEMS: "${{ inputs.items }}"}
+        run: python -m scintilla.render $ITEMS --out out
+      - name: Attach
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release view scintilla-shorts >/dev/null 2>&1 || gh release create scintilla-shorts --title "Scintilla Shorts" --latest=false \
+            --notes "Simulation Shorts for the Scintilla channel. Titles, descriptions and dates: scintilla/plan.json." --target "$GITHUB_SHA"
+          gh release upload scintilla-shorts out/*.mp4 --clobber

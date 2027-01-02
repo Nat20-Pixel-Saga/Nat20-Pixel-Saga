@@ -1,0 +1,61 @@
+[
+ {
+  "id": "s01",
+  "kind": "short",
+  "date": "2027-01-11",
+  "time": "19:00",
+  "file": "scintilla-s01_neutrons.mp4",
+  "title": "Lead or plastic: which one stops neutrons?",
+  "description": "1,000 slow neutrons fly at 5 cm of lead and 1,000 at 5 cm of plastic. Lead stops X-rays well, but it lets almost half of the neutrons through. Plastic lets through about 2 in 100.\n\nWhy? A neutron has no charge, so lead's many electrons barely matter to it: it scatters off atomic nuclei. Hydrogen nuclei scatter slow neutrons several times more strongly than lead nuclei do, and plastic (polyethylene) is two thirds hydrogen atoms. Each neutron bounces around so much that it comes back out or gets absorbed.\n\nThe model: a 3D random walk of thermal neutrons (25 meV) with equal scattering in all directions, seen from the side. Cross sections from the NIST tables, with hydrogen at 50 barns as bound in a solid at this energy. It is a demonstration, not a shielding calculation.\nNIST neutron cross sections: https://ncnr.nist.gov/resources/n-lengths/\n\nEvery sound is made by the simulation itself.\n\n#shorts #physics #simulation",
+  "pinned": "Would you have picked lead? Which material should we try next: water, steel or concrete?",
+  "tags": [
+   "neutrons",
+   "lead",
+   "plastic",
+   "polyethylene",
+   "nuclear physics",
+   "radiation shielding"
+  ],
+  "playlists": [
+   "Watch it happen"
+  ]
+ },
+ {
+  "id": "s02",
+  "kind": "short",
+  "date": "2027-01-12",
+  "time": "19:00",
+  "file": "scintilla-s02_traffic.mp4",
+  "title": "Can one tap of the brakes cause a traffic jam?",
+  "description": "22 cars, same speed, same distance. One driver brakes for a second and a half. The drivers behind have to brake too, and the wave grows as it passes from car to car, until somebody has to stop. Then the jam rolls backwards around the road, although no car ever drives backwards.\n\nIt happens with real drivers too: in 2008 a Japanese team put 22 cars on a 230 m circular track, asked everyone to keep a steady 30 km/h, and a jam appeared with nothing in the way.\nSugiyama et al., New Journal of Physics 10, 033001 (2008): https://doi.org/10.1088/1367-2630/10/3/033001\n\nThe model: the Intelligent Driver Model on a 230 m ring, shown at 4 times real speed. Listen for the beat: each car plays a note as it passes the top of the ring.\n\nEvery sound is made by the simulation itself.\n\n#shorts #physics #simulation",
+  "pinned": "Next time you stop for no reason, it may have started with one tap of the brakes. Where does this happen on your road?",
+  "tags": [
+   "traffic jam",
+   "phantom traffic jam",
+   "traffic waves",
+   "cars"
+  ],
+  "playlists": [
+   "Watch it happen"
+  ]
+ },
+ {
+  "id": "s03",
+  "kind": "short",
+  "date": "2027-01-13",
+  "time": "19:00",
+  "file": "scintilla-s03_fire.mp4",
+  "title": "Same fire, a few more trees. Which forest survives? 🔥",
+  "description": "One forest has trees on 55% of its squares, the other on 65%. The same fire starts on the left of both. In the first it runs out of neighbours and dies. In the second almost everything burns.\n\nThe change is sudden. On a square grid where fire only jumps between trees that touch, the tipping point is 59.27% trees. Physicists call it the percolation threshold, and the same idea describes water seeping through rock.\nThe threshold, measured: M. J. Lee (2008), https://arxiv.org/abs/0807.1576\n\nThe model: trees placed at random on a grid, no wind, no hills. Real forest fires are far more complicated.\n\nEvery sound is made by the simulation itself.\n\n#shorts #physics #simulation",
+  "pinned": "55%, 59%, 65%... What else do you think has a tipping point like this?",
+  "tags": [
+   "forest fire",
+   "percolation",
+   "tipping point",
+   "phase transition"
+  ],
+  "playlists": [
+   "Watch it happen"
+  ]
+ }
+]

@@ -60,6 +60,15 @@ REPLACED = ROOT / "wiki" / "data" / "youtube-replaced.json"     # uploads swappe
 PLAYLISTS = ROOT / "wiki" / "data" / "youtube-playlists.json"   # series playlists created by the uploader
 QUOTA = ROOT / "wiki" / "data" / "youtube-quota.json"           # API units spent today (Pacific day)
 HIDDEN = ROOT / "wiki" / "data" / "youtube-hidden.json"         # videos and playlists made private by `hide`
+# A second channel (2 Jan 2027): YT_CHANNEL=scintilla uses that folder's settings and records, with its own refresh
+# token. The Google client and its daily quota (QUOTA) are shared. access_token() refuses to act on any channel but
+# the one in its settings (`channel_id`).
+CHANNEL = os.environ.get("YT_CHANNEL", "").strip()
+if CHANNEL:
+    CONFIG = ROOT / CHANNEL / "youtube.json"
+    LEDGER, REPLACED, PLAYLISTS, HIDDEN = (ROOT / CHANNEL / "data" / n for n in
+                                           ("uploads.json", "replaced.json", "playlists.json", "hidden.json"))
+CHECKING = False                                                # `check` may look at a channel not yet confirmed
 PACIFIC = ZoneInfo("America/Los_Angeles")                       # YouTube's quota resets at midnight Pacific
 QUOTA_TRACK = False                                             # main() turns it on (tests stay side-effect free)
 EPISODES = ROOT / "episodes"
@@ -78,6 +87,7 @@ def load_ledger() -> dict:
 
 
 def save_ledger(ledger: dict) -> None:
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
     LEDGER.write_text(json.dumps(dict(sorted(ledger.items())), indent=1, ensure_ascii=False) + "\n")
 
 
@@ -222,7 +232,22 @@ def access_token() -> str:
         raise SystemExit(f"Could not refresh the YouTube token ({st}): {body.decode(errors='replace')}\n"
                          "If it says invalid_grant, the refresh token expired or was revoked: make a new "
                          "one (production/YOUTUBE.md, step 4) and check the consent screen is 'In production'.")
-    return json.loads(body)["access_token"]
+    token = json.loads(body)["access_token"]
+    if CHANNEL and not CHECKING:
+        confirm_channel(token)
+    return token
+
+
+def confirm_channel(token: str) -> None:
+    """Stop unless the sign-in belongs to the channel named in the settings, so that one channel's videos can
+    never go to another."""
+    want = load_config().get("channel_id")
+    st, _, body = _request("GET", f"{API}/channels?part=snippet&mine=true", token)
+    have = [(c["id"], c["snippet"]["title"]) for c in _json(st, body, "Reading the channel").get("items", [])]
+    if not want:
+        raise SystemExit(f"{CHANNEL}: no channel_id in {CONFIG.relative_to(ROOT)} yet, so nothing was done. Signed in to: {have}")
+    if [c for c, _ in have] != [want]:
+        raise SystemExit(f"{CHANNEL}: signed in to {have}, but the settings say {want}: nothing was done.")
 
 
 def upload_video(token: str, path: Path, body: dict) -> str:
@@ -649,7 +674,7 @@ def cmd_plan(cfg: dict) -> int:
 
 def cmd_upload(cfg: dict) -> int:
     if not cfg.get("enabled"):
-        print("YouTube uploads are disabled (production/youtube.json: enabled = false).")
+        print(f"YouTube uploads are disabled ({CONFIG.relative_to(ROOT)}: enabled = false).")
         return 0
     ledger, now, notes = load_ledger(), dt.datetime.now(dt.timezone.utc), []
     queue = build_queue(cfg, ledger, all_releases(), now, notes)
@@ -1106,8 +1131,8 @@ def main() -> int:
     if extra and a.command not in ("requeue", "unschedule", "hide"):
         ap.error(f"unrecognized arguments: {' '.join(extra)}")
     a.args += extra                                 # e.g. unschedule --series=pit-s1
-    global QUOTA_TRACK
-    QUOTA_TRACK = True
+    global QUOTA_TRACK, CHECKING
+    QUOTA_TRACK, CHECKING = True, a.command == "check"
     cfg = load_config()
     if a.command == "record":
         if len(a.args) < 2:

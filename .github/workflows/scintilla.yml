@@ -1,0 +1,55 @@
+# Upload Scintilla's Shorts to its own YouTube channel (scripts/youtube_upload.py with YT_CHANNEL=scintilla;
+# settings in scintilla/youtube.json, plan in scintilla/plan.json, steps in scintilla/README.md).
+# Same Google client as youtube.yml, its own sign-in: secret SCINTILLA_REFRESH_TOKEN.
+name: scintilla
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "check = show which channel the sign-in belongs to; plan = dry run; upload = upload and schedule the next Shorts; requeue / unschedule = for the keys below"
+        default: check
+        type: choice
+        options: [check, plan, upload, requeue, unschedule]
+      keys:
+        description: "requeue / unschedule: keys, e.g. sci-s01"
+        required: false
+permissions: {contents: write}
+concurrency: {group: youtube, cancel-in-progress: false}
+jobs:
+  scintilla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: "${{ github.token }}"
+      YT_CHANNEL: scintilla
+      YT_CLIENT_ID: "${{ secrets.YT_CLIENT_ID }}"
+      YT_CLIENT_SECRET: "${{ secrets.YT_CLIENT_SECRET }}"
+      YT_REFRESH_TOKEN: "${{ secrets.SCINTILLA_REFRESH_TOKEN }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Run
+        env:
+          CMD: "${{ inputs.command || 'upload' }}"
+          KEYS: "${{ inputs.keys }}"
+        run: |
+          if [ "$CMD" = "requeue" ] || [ "$CMD" = "unschedule" ]; then
+            python scripts/youtube_upload.py "$CMD" $KEYS
+          else
+            python scripts/youtube_upload.py "$CMD"
+          fi
+      - name: Refresh stored video IDs (YouTube API policy, 30-day rule)
+        if: github.event_name == 'schedule'
+        run: python scripts/youtube_upload.py refresh && python scripts/youtube_upload.py link
+      - name: Save the record of uploads
+        if: always()
+        run: |
+          git config user.name "scintilla-uploader"
+          git config user.email "scintilla-uploader@users.noreply.github.com"
+          git add -A scintilla/data wiki/data/youtube-quota.json 2>/dev/null || git add -A wiki/data/youtube-quota.json || true
+          git diff --cached --quiet && { echo "No changes."; exit 0; }
+          git commit -qm "Scintilla: update uploads record"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done
